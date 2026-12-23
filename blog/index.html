@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog | Md Shahidur Rahaman</title>
+  <meta name="description" content="Short notes on AI safety and security news by Md Shahidur Rahaman.">
+  <meta name="author" content="Md Shahidur Rahaman">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <style>
+  :root{
+    --bg:#f7f5ee;--card:rgba(255,255,252,.72);--card-border:rgba(36,56,44,.13);--card-border-hover:rgba(27,112,79,.5);
+    --text:#203026;--muted:#55685c;--faint:#8c9b8f;--accent:#1b704f;
+    --grad:linear-gradient(92deg,#14573f 0%,#1b704f 45%,#558b3e 100%);
+    --mono:'JetBrains Mono',ui-monospace,monospace;--head:'Sora',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;
+    --r:18px;--shadow:0 20px 50px -24px rgba(36,56,44,.22);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0b100c;--card:rgba(173,209,183,.05);--card-border:rgba(173,209,183,.13);--card-border-hover:rgba(99,200,152,.45);
+    --text:#e9efe7;--muted:#a2b2a2;--faint:#6a7a6b;--accent:#63c898;
+    --grad:linear-gradient(92deg,#63c898 0%,#9ccd7f 55%,#d6cf7e 100%);
+    --shadow:0 20px 60px -20px rgba(0,0,0,.55);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--body);background:var(--bg);color:var(--text);line-height:1.7}
+  a{color:var(--accent);text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:26px 0;font-family:var(--mono);font-size:.82rem}
+  .logo{font-family:var(--head);font-weight:700;font-size:1.02rem;color:var(--text);display:flex;align-items:center;gap:10px}
+  .logo .dot{width:10px;height:10px;border-radius:3px;background:var(--grad);transform:rotate(45deg)}
+  .logo .path{color:var(--accent)}
+  .top nav a{margin-left:18px;color:var(--muted)}
+  h1{font-family:var(--head);font-weight:800;font-size:clamp(1.9rem,5vw,2.6rem);letter-spacing:-.02em;margin:26px 0 8px}
+  .lead{color:var(--muted);margin-bottom:30px}
+  .posts{list-style:none}
+  .post{display:block;background:var(--card);border:1px solid var(--card-border);border-radius:var(--r);box-shadow:var(--shadow);padding:26px 28px;margin-bottom:18px;color:var(--text);transition:border-color .25s,transform .25s}
+  .post:hover{border-color:var(--card-border-hover);transform:translateY(-2px)}
+  .post .meta{font-family:var(--mono);font-size:.76rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .post h2{font-family:var(--head);font-weight:700;font-size:1.2rem;line-height:1.3;margin:8px 0;color:var(--accent)}
+  .post p{color:var(--muted);font-size:.95rem}
+  footer{font-family:var(--mono);font-size:.78rem;color:var(--faint);padding:22px 0 46px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="logo" href="../index.html"><span class="dot"></span>Shahidur&nbsp;<span class="path">Rahaman</span></a>
+    <nav><a href="../index.html">Home</a><a href="index.html">Blog</a></nav>
+  </div>
+
+  <h1>Blog</h1>
+  <p class="lead">Short notes on AI safety and security news, by Md Shahidur Rahaman.</p>
+
+  <ul class="posts">
+    <!-- newest first -->
+    <li><a class="post" href="2026-12-23-odysseus-prompt-injection.html">
+      <div class="meta">December 23, 2026</div>
+      <h2>A news headline should not be able to run commands on your computer</h2>
+      <p>Endor Labs found that an RSS headline or a calendar invite could steer the Odysseus AI workspace into running commands. My notes on why unattended agents need tighter limits.</p>
+    </a></li>
+  </ul>
+
+  <footer><a href="../index.html">&larr; Back to main site</a></footer>
+</div>
+</body>
+</html>
