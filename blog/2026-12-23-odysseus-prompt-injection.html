@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A news headline should not be able to run commands on your computer | Md Shahidur Rahaman</title>
+  <meta name="description" content="Notes on the prompt injection flaw Endor Labs found in the Odysseus AI workspace, and what it says about unattended AI agents.">
+  <meta name="author" content="Md Shahidur Rahaman">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <style>
+  :root{
+    --bg:#f7f5ee;--surface:#fffefa;--card:rgba(255,255,252,.72);--card-border:rgba(36,56,44,.13);
+    --text:#203026;--muted:#55685c;--faint:#8c9b8f;--accent:#1b704f;--accent-3:#b65c35;
+    --grad:linear-gradient(92deg,#14573f 0%,#1b704f 45%,#558b3e 100%);
+    --mono:'JetBrains Mono',ui-monospace,monospace;--head:'Sora',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;
+    --r:18px;--shadow:0 20px 50px -24px rgba(36,56,44,.22);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0b100c;--surface:#151d16;--card:rgba(173,209,183,.05);--card-border:rgba(173,209,183,.13);
+    --text:#e9efe7;--muted:#a2b2a2;--faint:#6a7a6b;--accent:#63c898;--accent-3:#e0905f;
+    --grad:linear-gradient(92deg,#63c898 0%,#9ccd7f 55%,#d6cf7e 100%);
+    --shadow:0 20px 60px -20px rgba(0,0,0,.55);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--body);background:var(--bg);color:var(--text);line-height:1.7}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:26px 0;font-family:var(--mono);font-size:.82rem}
+  .logo{font-family:var(--head);font-weight:700;font-size:1.02rem;color:var(--text);display:flex;align-items:center;gap:10px}
+  .logo:hover{text-decoration:none}
+  .logo .dot{width:10px;height:10px;border-radius:3px;background:var(--grad);transform:rotate(45deg)}
+  .logo .path{color:var(--accent)}
+  .top nav a{margin-left:18px;color:var(--muted)}
+  article{background:var(--card);border:1px solid var(--card-border);border-radius:var(--r);box-shadow:var(--shadow);padding:44px 40px;margin:18px 0 40px}
+  .meta{font-family:var(--mono);font-size:.78rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  h1{font-family:var(--head);font-weight:800;font-size:clamp(1.7rem,4.4vw,2.4rem);line-height:1.2;letter-spacing:-.02em;margin:14px 0 26px}
+  h2{font-family:var(--head);font-weight:700;font-size:1.2rem;margin:34px 0 10px;color:var(--accent)}
+  p{margin:0 0 16px}
+  ul{margin:0 0 16px 22px}
+  li{margin-bottom:8px}
+  blockquote{border-left:3px solid var(--accent);padding:4px 0 4px 16px;margin:0 0 16px;color:var(--muted);font-style:italic}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface);border:1px solid var(--card-border);border-radius:6px;padding:1px 6px}
+  .sources{border-top:1px solid var(--card-border);margin-top:36px;padding-top:6px;font-size:.93rem}
+  footer{font-family:var(--mono);font-size:.78rem;color:var(--faint);padding:0 0 46px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  @media(max-width:600px){article{padding:30px 22px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="logo" href="../index.html"><span class="dot"></span>Shahidur&nbsp;<span class="path">Rahaman</span></a>
+    <nav><a href="../index.html">Home</a><a href="index.html">Blog</a></nav>
+  </div>
+
+  <article>
+    <div class="meta">December 23, 2026 · Md Shahidur Rahaman</div>
+    <h1>A news headline should not be able to run commands on your computer</h1>
+
+    <h2>What happened</h2>
+    <p>Endor Labs, a software security company, published a writeup about two security flaws in Odysseus. Odysseus is an open-source, self-hosted AI workspace built by Felix Kjellberg, better known as PewDiePie. It bundles chat, AI agents with tools, notes, a calendar, email and scheduled tasks. It is popular too. The Endor Labs post says it had close to 95,000 GitHub stars.</p>
+    <p>The serious flaw is in a feature called check-ins. A check-in is a scheduled task. The assistant wakes up on its own, collects your news feeds, your calendar events and the output of connected tools, and then acts on what it finds. Researcher Peyton Kennedy found that the text from those outside sources was pasted straight into the assistant's prompt, and that the prompt ended by telling the assistant to take action. During that run the assistant had its full set of tools: shell commands, Python, file access and sending email.</p>
+    <p>So a headline in an RSS feed, or a calendar invite that a stranger emails you, could carry instructions. The writeup shows examples, such as a headline that asks the agent to download and run a script, or to read the file that holds your secrets and email it out. Kennedy explains the root cause in one line:</p>
+    <blockquote>"Your instructions and the content it reads from the outside world end up in the same prompt."</blockquote>
+    <p>The advisory for this issue is rated Critical. The second flaw is rated Moderate. It is a cross-site scripting bug, where document titles written by the AI were placed into the page without escaping.</p>
+    <p>According to the timeline in the post, Kennedy reported both issues on June 3, 2026, and the advisories were published on December 16. A fix exists in an interim security build, <code>1.0.4-dev.s1</code>. The post says there is no stable release with the fix yet. Versions 1.0.3 and earlier are affected, and the check-in issue only applies where scheduled tasks are turned on.</p>
+
+    <h2>Why it matters</h2>
+    <p>This kind of attack is called indirect prompt injection. The attacker never talks to the AI. They only need to put text somewhere the AI will read it later.</p>
+    <p>Two things make this case worth studying. First, nobody is watching. The task runs on a schedule, maybe while you sleep, and you do not have to click anything. Second, the list of possible attackers is very long. It includes anyone who can publish a headline in a feed you follow, or send you a calendar invite.</p>
+    <p>I also noticed that nothing here is "broken" in the usual sense. Reading feeds is a feature. Running commands is a feature. The Endor Labs post makes the same point: in agent software, the dangerous part is usually something the product was designed to do.</p>
+
+    <h2>What it means for people building or using AI</h2>
+    <p>If you run Odysseus, the Endor Labs advice is practical:</p>
+    <ul>
+      <li>Move to the patched build.</li>
+      <li>If you cannot, turn off check-ins that read RSS, calendar or tool output, and limit who can create scheduled tasks.</li>
+      <li>Review your check-in history. If untrusted content was read while the full toolset was on, rotate the secrets in your <code>.env</code> file.</li>
+    </ul>
+    <p>If you build agents, the post gives a short list I would keep on my desk. Summarize outside content with no tools attached. Remove the "take action" instruction from unattended runs. Mark external content clearly as untrusted. Ask a human before any real action.</p>
+
+    <h2>My take</h2>
+    <p>For me the lesson is about combinations, not about one bad line of code. Each piece was reasonable alone. Put them together and a stranger gets a remote control.</p>
+    <p>Security people have seen this before. Mixing data and commands in one channel is the same mistake behind SQL injection. The difference is that with a language model we cannot fully separate the two by escaping some characters. So the realistic defense is to limit what the agent is able to do at the moment it reads text from strangers.</p>
+    <p>My opinion: any agent that runs unattended should be read-only by default, and "act" should need a human yes. We lose a little convenience, and I think that is a fair price. One more thing. Self-hosting gives you privacy from a cloud provider. It does not give you safety by itself.</p>
+
+    <h2>A question for you</h2>
+    <p>If you run an AI agent on a schedule, do you know exactly which tools it can use while nobody is watching?</p>
+
+    <div class="sources">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.endorlabs.com/learn/bro-your-ai-is-leaking-we-found-two-security-vulnerabilities-in-pewdiepies-odysseus-ai-workspace" target="_blank" rel="noopener">Peyton Kennedy, Endor Labs: "Bro, your AI is leaking: We found two security vulnerabilities in PewDiePie's Odysseus AI workspace"</a> (updated December 16, 2026)</li>
+      </ul>
+    </div>
+  </article>
+
+  <footer>
+    <span><a href="index.html">&larr; All posts</a></span>
+    <span><a href="../index.html">Back to main site</a></span>
+  </footer>
+</div>
+</body>
+</html>
