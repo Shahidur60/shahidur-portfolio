@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A fix that never shipped is not a fix | Md Shahidur Rahaman</title>
+  <meta name="description" content="Notes on the Pluto Security report about an unauthenticated command flaw in the MCP servers of ByteDance's UI-TARS agent, where the fix was merged but never released.">
+  <meta name="author" content="Md Shahidur Rahaman">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <style>
+  :root{
+    --bg:#f7f5ee;--surface:#fffefa;--card:rgba(255,255,252,.72);--card-border:rgba(36,56,44,.13);
+    --text:#203026;--muted:#55685c;--faint:#8c9b8f;--accent:#1b704f;--accent-3:#b65c35;
+    --grad:linear-gradient(92deg,#14573f 0%,#1b704f 45%,#558b3e 100%);
+    --mono:'JetBrains Mono',ui-monospace,monospace;--head:'Sora',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;
+    --r:18px;--shadow:0 20px 50px -24px rgba(36,56,44,.22);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0b100c;--surface:#151d16;--card:rgba(173,209,183,.05);--card-border:rgba(173,209,183,.13);
+    --text:#e9efe7;--muted:#a2b2a2;--faint:#6a7a6b;--accent:#63c898;--accent-3:#e0905f;
+    --grad:linear-gradient(92deg,#63c898 0%,#9ccd7f 55%,#d6cf7e 100%);
+    --shadow:0 20px 60px -20px rgba(0,0,0,.55);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--body);background:var(--bg);color:var(--text);line-height:1.7}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:26px 0;font-family:var(--mono);font-size:.82rem}
+  .logo{font-family:var(--head);font-weight:700;font-size:1.02rem;color:var(--text);display:flex;align-items:center;gap:10px}
+  .logo:hover{text-decoration:none}
+  .logo .dot{width:10px;height:10px;border-radius:3px;background:var(--grad);transform:rotate(45deg)}
+  .logo .path{color:var(--accent)}
+  .top nav a{margin-left:18px;color:var(--muted)}
+  article{background:var(--card);border:1px solid var(--card-border);border-radius:var(--r);box-shadow:var(--shadow);padding:44px 40px;margin:18px 0 40px}
+  .meta{font-family:var(--mono);font-size:.78rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  h1{font-family:var(--head);font-weight:800;font-size:clamp(1.7rem,4.4vw,2.4rem);line-height:1.2;letter-spacing:-.02em;margin:14px 0 26px}
+  h2{font-family:var(--head);font-weight:700;font-size:1.2rem;margin:34px 0 10px;color:var(--accent)}
+  p{margin:0 0 16px}
+  ul{margin:0 0 16px 22px}
+  li{margin-bottom:8px}
+  blockquote{border-left:3px solid var(--accent);padding:4px 0 4px 16px;margin:0 0 16px;color:var(--muted);font-style:italic}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface);border:1px solid var(--card-border);border-radius:6px;padding:1px 6px}
+  .sources{border-top:1px solid var(--card-border);margin-top:36px;padding-top:6px;font-size:.93rem}
+  footer{font-family:var(--mono);font-size:.78rem;color:var(--faint);padding:0 0 46px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  @media(max-width:600px){article{padding:30px 22px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="logo" href="../index.html"><span class="dot"></span>Shahidur&nbsp;<span class="path">Rahaman</span></a>
+    <nav><a href="../index.html">Home</a><a href="index.html">Blog</a></nav>
+  </div>
+
+  <article>
+    <div class="meta">December 29, 2026 · Md Shahidur Rahaman</div>
+    <h1>A fix that never shipped is not a fix</h1>
+
+    <h2>What happened</h2>
+    <p>On December 28, Pluto Security researchers Yotam Perkal and Avishai Gonen published a report about UI-TARS, which they describe as ByteDance's open-source project for AI agents that operate a computer through its screen.</p>
+    <p>UI-TARS ships with small helper programs called MCP servers. MCP is a common way to plug tools into an AI agent. These servers let the agent run shell commands, work with files and drive a browser. They can also run in HTTP mode, where they listen on a network port.</p>
+    <p>According to the report, the help text said the server listens on localhost by default, which means only your own machine can reach it. The code did something else. It listened on every network interface. There was no login or token check, and the report says there was no option to add one. One of the tools, <code>run_command</code>, passes its input straight to a shell.</p>
+    <p>Put together, anyone who could reach that port could run commands on the machine, with the rights of the user who started the server. In Pluto's lab test, one unauthenticated request was enough. The flaw is tracked as CVE-2026-81735, and the report lists its severity as 10.0, the top of the CVSS scale.</p>
+
+    <h2>Why it matters</h2>
+    <p>The bug is simple. The timeline is the part I keep thinking about. Here it is, as Pluto tells it:</p>
+    <ul>
+      <li>June 8, 2026: Pluto reports the problem to ByteDance.</li>
+      <li>July 1: a fix is merged into the source code on GitHub. No new package is published to npm, which is where people install it from.</li>
+      <li>August 27: the CVE is published.</li>
+      <li>November 9: the repository is archived, so it is now read-only.</li>
+      <li>December 26: VulnCheck adds the CVE to its list of known exploited vulnerabilities.</li>
+    </ul>
+    <p>And then this line from the report:</p>
+    <blockquote>"On December 28, 2026, installing @latest still gave us the vulnerable code."</blockquote>
+    <p>So the fix has existed for about six months, and a normal install still does not include it. Pluto also says the fixed source carries the same version number as the vulnerable package, so a scanner that compares version numbers cannot tell the two apart. The researchers say ByteDance never replied to their reports.</p>
+    <p>The report also describes a second, separate issue, a DNS rebinding flaw, which it lists as unpatched.</p>
+
+    <h2>What it means for people building or using AI</h2>
+    <p>Pluto says you are at risk if you ran these servers yourself in HTTP mode. Its advice is direct:</p>
+    <ul>
+      <li>Switch to stdio mode, which does not open a network port.</li>
+      <li>If you must use HTTP, pass <code>--host 127.0.0.1</code>. The report warns that this closes the network exposure but does not solve the second issue.</li>
+      <li>Do not wait for an update. The project is archived, so remove or isolate the servers.</li>
+      <li>If a server was ever reachable, rotate the SSH keys, cloud credentials and tokens that its user could read.</li>
+    </ul>
+    <p>For builders, I read the lesson this way. A tool server that can run commands should ask for a token, even on localhost. And the code should do what the documentation says.</p>
+
+    <h2>My take</h2>
+    <p>We spend a lot of time on new AI attacks, like prompt injection. This one needs no AI trick at all. It is an open port with no password, the kind of mistake security people have been cleaning up for decades. The agent part only raises the price, because the program behind the port is built to run commands and touch files.</p>
+    <p>What worries me more is the supply chain side. A merged pull request protects nobody until it is released. And "archived" does not mean "gone". The package stays on npm and people keep installing it. I think agent tooling should be judged the way we judge any other dependency: who maintains it, when was the last release, and what happens when the maintainers walk away.</p>
+    <p>One caution: I am relying on a single report, written by the researchers who found the flaw.</p>
+
+    <h2>A question for you</h2>
+    <p>Before you connect an MCP server to your agent, do you check whether the project is still maintained, and which address it listens on?</p>
+
+    <div class="sources">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://pluto.security/blog/cvss-10-in-bytedance/" target="_blank" rel="noopener">Yotam Perkal and Avishai Gonen, Pluto Security: "TARS Wars: Exploited CVSS 10 Vulnerability in ByteDance's AI Agent Exposes Hundreds of Thousands"</a> (December 28, 2026)</li>
+      </ul>
+    </div>
+  </article>
+
+  <footer>
+    <span><a href="index.html">&larr; All posts</a></span>
+    <span><a href="../index.html">Back to main site</a></span>
+  </footer>
+</div>
+</body>
+</html>
